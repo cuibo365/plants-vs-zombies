@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3f8fd0">
+  <title>Garden vs Zombies · 融合版 4.2 主界面</title>
+  <link rel="stylesheet" href="./MainMenu_207409.css">
+</head>
+<body>
+  <!--
+    融合版 4.2 主界面（静态界面版，无点击事件）
+    数据来源：PVZRH4.2/UI/all/MainMenu__207409.json（57 节点）
+      画布 1920x1080，根 MainMenu scale=1.8、rect=100x100 居中
+      下方所有 left/top/width/height 均为按 JSON 锚点递归换算后的
+      1920x1080 画布像素（y 已转成 DOM 的向下方向），数值见 MainMenu_207409.css 注释。
+    层级严格按 JSON children 顺序：
+      Background → Nameboard → Setname → Nameboard2 → Playername → Grave(RecipeLevel,
+      GraveBackground, GraveButtons, LowerButtons, OptionButton, UpdateInfoButton) → Leaves
+  -->
+  <main id="viewport" aria-label="Garden vs Zombies 4.2 main menu">
+    <div id="stage">
+      <section id="main-menu-42" class="m42" aria-label="融合版 4.2 主界面">
+
+        <!-- ================= Background 子树 ================= -->
+        <div class="m42-bg">
+          <!-- Background：海景（979x440，来自 MainMenu3.0 图集），拉伸到 2078x941 的过扫描矩形 -->
+          <img class="m42-scenery" src="./assets/menu42/ocean_2.png" alt="">
+          <!-- cloud / cloud2：同一张云，两朵间距 2124，动画里每 30s 向左匀速平移 2124（首尾无缝循环） -->
+          <img class="m42-cloud" src="./assets/menu42/cloud.png" alt="">
+          <img class="m42-cloud2" src="./assets/menu42/cloud.png" alt="">
+          <!-- Water：水面涟漪 water_2.png（MainMenu3.0 图集），2s 周期左右伸缩+上下起伏 -->
+          <img class="m42-water" src="./assets/menu42/water_2.png" alt="">
+          <!-- Endoflame：水泡里的火莲花（运行时 sprite=c → c.png），2s 周期随水上下浮动 ±6px -->
+          <img class="m42-endoflame" src="./assets/menu42/c.png" alt="">
+          <!-- beach：底部沙滩条 979x126 拉伸成 2078x267 -->
+          <img class="m42-beach" src="./assets/menu42/beach.png" alt="">
+          <!-- Shadow → Squalour：椰子树下的小猫草与它的地面阴影（运行时 active，scale 0.15 很小）
+               Shadow 节点 localScale.x = -0.15 → 整体水平镜像；Squalour 是它的子节点 -->
+          <img class="m42-plantshadow" src="./assets/menu42/plantshadow.png" alt="">
+          <img class="m42-squalour" src="./assets/menu42/Squalour.png" alt="">
+          <!-- 备注：Background/Water/Update（206x206，active=false）在原 prefab 里不可见，此处不渲染 -->
+        </div>
+
+        <!-- ================= 左上木牌组 ================= -->
+        <!-- Nameboard：木牌（含烘焙文字“欢迎回来，我的朋友！”），527x270 -->
+        <img class="m42-nameboard" src="./assets/menu42/SelectorScreen_WoodSign1.png" alt="">
+        <!-- Playername：木牌槽位里的玩家名 -->
+        <div class="m42-playername" aria-hidden="true">Player</div>
+        <!-- Setname：小木牌“如果这不是你的存档，请点我！” -->
+        <button class="m42-hit m42-setname" type="button" aria-label="重命名存档"></button>
+        <!-- Nameboard2：木牌旁的“改名”小牌（2s 周期摆动 0~4.63° 并右移 2.5px） -->
+        <img class="m42-nameboard2" src="./assets/menu42/SelectorScreen_WoodSign3.png" alt="">
+
+        <!-- ================= Grave 子树 ================= -->
+        <div class="m42-grave">
+          <!-- RecipeLevel → Enter：配方（创意）模式机器，排在墓碑背景之下 -->
+          <button class="m42-hit m42-enter" type="button" aria-label="配方模式"></button>
+
+          <!-- GraveBackground：LANDIE 墓碑 825x507（来自 MainMenu3.0 图集），
+               与 JSON 盒子 1781x1094 同比例，正好等比放大 2.158 倍 -->
+          <img class="m42-gravebg" src="./assets/menu42/grave_2.png" alt="">
+
+          <!-- GraveBackground/Flower1~3：墓碑脚边小花（运行时 Flower1=Flower2、Flower2=Flower1；静态） -->
+          <img class="m42-flower m42-flower1" src="./assets/menu42/SelectorScreen_Flower2.png" alt="">
+          <img class="m42-flower m42-flower2" src="./assets/menu42/SelectorScreen_Flower1.png" alt="">
+          <img class="m42-flower m42-flower3" src="./assets/menu42/SelectorScreen_Flower3.png" alt="">
+
+          <!-- GraveButtons：四块模式牌（先阴影后按钮，按 JSON 顺序） -->
+          <nav class="m42-modes" aria-label="游戏模式">
+            <img class="m42-shadow m42-sh-adv" src="./assets/menu42/SelectorScreen_Shadow_Adventure.png" alt="">
+            <img class="m42-shadow m42-sh-games" src="./assets/menu42/SelectorScreen_Shadow_Survival.png" alt="">
+            <img class="m42-shadow m42-sh-riddle" src="./assets/menu42/SelectorScreen_Shadow_Challenge.png" alt="">
+            <img class="m42-shadow m42-sh-survival" src="./assets/menu42/SelectorScreen_Shadow_ZenGarden.png" alt="">
+
+            <button class="m42-hit m42-mode m42-adventure" type="button" aria-label="冒险模式">
+              <span class="m42-lv m42-lv-big">1</span><span class="m42-lv m42-lv-small">1</span>
+            </button>
+            <button class="m42-hit m42-mode m42-challenge" type="button" aria-label="挑战模式"></button>
+            <button class="m42-hit m42-mode m42-riddle" type="button" aria-label="解谜模式"></button>
+            <button class="m42-hit m42-mode m42-survival" type="button" aria-label="生存模式"></button>
+          </nav>
+
+          <!-- LowerButtons：底部一排入口（旅行 / 图鉴 / 神秘 / 禅境花园 / 选项 / 帮助 / 退出） -->
+          <nav class="m42-lower" aria-label="功能入口">
+            <button class="m42-hit m42-lb m42-travel" type="button" aria-label="旅行"></button>
+            <button class="m42-hit m42-lb m42-almanac" type="button" aria-label="图鉴"></button>
+            <button class="m42-hit m42-lb m42-mysterious" type="button" aria-label="神秘入口"></button>
+            <button class="m42-hit m42-lb m42-garden" type="button" aria-label="禅境花园"></button>
+            <button class="m42-hit m42-lb m42-options" type="button" aria-label="选项"></button>
+            <button class="m42-hit m42-lb m42-help" type="button" aria-label="帮助"></button>
+            <button class="m42-hit m42-lb m42-exit" type="button" aria-label="退出"></button>
+          </nav>
+
+          <!-- 右下两个蓝色按钮（原 prefab 用 125x52 的小蓝图 + 文字节点 text2） -->
+          <button class="m42-hit m42-blue m42-updateinfo" type="button">更新公告</button>
+          <button class="m42-hit m42-blue m42-optionbtn" type="button">设置</button>
+        </div>
+
+        <!-- ================= Leaves 子树 ================= -->
+        <!-- 底部两行绿色推广文案（info2 / info4） -->
+        <p class="m42-info m42-info2">游戏完全免费，点击这里关注作者蓝飘飘fly，获取最新更新动态</p>
+        <p class="m42-info m42-info4">点击这里关注画师机鱼吐司</p>
+
+        <!-- HotLevel：热门关卡预告（Title 植物立绘 + Image 地面阴影） -->
+        <div class="m42-hot" aria-label="热门关卡预告">
+          <img class="m42-hot-title" src="./assets/menu42/ThreeMelon.png" alt="">
+          <img class="m42-hot-shadow" src="./assets/menu42/shadow_9.png" alt="">
+        </div>
+
+        <!-- NewAdv：平行时空入口（按运行时 UIDump：Image_1 shadow → Back 蓝底 → Front 螺旋 → Frame 石框）
+             Back/Front/Frame 三个 sprite 都来自图集「进入入口」：3 / 2 / 1；Front 顺时针 72°/s（5s 一圈） -->
+        <div class="m42-newadv" aria-label="平行时空">
+          <img class="m42-na-shadow" src="./assets/menu42/shadow_9.png" alt="">
+          <img class="m42-na-back" src="./assets/menu42/ent_back.png" alt="">
+          <img class="m42-na-front" src="./assets/menu42/ent_front.png" alt="">
+          <button class="m42-hit m42-na-frame" type="button" aria-label="平行时空"></button>
+        </div>
+
+      </section>
+    </div>
+    <p class="rotate-note">横过来看，花园更大。</p>
+  </main>
+  <script>
+    (function () {
+      var stage = document.getElementById('stage');
+      function resize() {
+        var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+        stage.style.setProperty('--game-scale', String(s));
+      }
+      window.addEventListener('resize', resize);
+      resize();
+    })();
+  </script>
+</body>
+</html>

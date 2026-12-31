@@ -1,0 +1,381 @@
+/* ============================================================
+   融合版 4.2 主界面（静态界面版，无点击事件）
+   独立入口 MainMenu_207409.html 专用样式，不依赖 style.css / menu.css。
+
+   坐标系：来源 PVZRH4.2 MainMenu__207409.json
+     - 画布 1920x1080，根 MainMenu scale=1.8、rect=100x100 居中；
+       子节点按 Unity 锚点规则递归换算：
+         pivotPos = 父左下 + 0.5*(anchorMin+anchorMax)*父尺寸 + anchoredPosition
+         子矩形   = [pivotPos - pivot*尺寸, +尺寸]，再乘父级 scale 累积
+     - 下方 left/top/width/height 就是换算后的 1920x1080 像素，
+       top 已由 Unity 的 y 向上转成 DOM 的 y 向下（top = 1080 - y - h）。
+   ============================================================ */
+:root {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  background: #0d1c1a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; }
+body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+img { display: block; -webkit-user-drag: none; }
+
+#viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #215a52, #091614 75%);
+}
+#stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--game-scale, 1));
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* ---------- 画布与背景层 ---------- */
+.m42 {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #3f8fd0;
+}
+.m42-bg { position: absolute; inset: 0; overflow: hidden; }
+.m42-bg img { position: absolute; }
+
+/* 以下坐标全部来自运行时 UIDump（1280x720 的 screenRect ×1.5 换算到 1920x1080） */
+
+/* Background：海景 ocean_2.png（ocean），2078.3x940.9 @(-93.6,-4.3) */
+.m42-scenery { left: -93.6px; top: -4.3px; width: 2078.3px; height: 940.9px; z-index: 0; }
+/* cloud / cloud2：同一张 cloud 图，两朵间距 2124px；录制数据里一直向左匀速飘
+   速度 66.667 UI/s ×1.062 = 70.8px/s，30s 正好走 2124px（= 两朵云的间距，首尾无缝循环） */
+.m42-cloud  { left: -1017px; top: 49.4px; width: 1919px; height: 302.7px; z-index: 1; animation: m42-cloud-drift 30s linear infinite; }
+.m42-cloud2 { left: 1107px;  top: 49.4px; width: 1919px; height: 302.7px; z-index: 1; animation: m42-cloud-drift 30s linear infinite; }
+@keyframes m42-cloud-drift {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-2124px); }
+}
+/* Water：水面起伏（录制 7.7s / 2s 周期）：横向缩放 1.000~1.1125 同时上下 ±3.9px 反相
+   基准盒宽 424.8（= 渲染宽/缩放），中心 (315.8, 507.3) 由 transform-origin:50% 50% 保持 */
+.m42-water {
+  left: 103.4px; top: 406.9px; width: 424.8px; height: 200.7px; z-index: 2;
+  transform-origin: 50% 50%;
+  animation: m42-water-wave 2s ease-in-out infinite;
+}
+@keyframes m42-water-wave {
+  0%, 100% { transform: translateY(3.9px)  scaleX(1.1125); }
+  50%      { transform: translateY(-3.9px) scaleX(1.000); }
+}
+/* Endoflame：水泡火莲花 sprite=c → c.png；录制里随水波上下 ±6px，2s 周期（与 Water 同相位） */
+.m42-endoflame {
+  left: 231.3px; top: 401.1px; width: 218.8px; height: 218.8px; z-index: 3;
+  animation: m42-float 2s ease-in-out infinite;
+}
+@keyframes m42-float {
+  0%, 100% { transform: translateY(6px); }
+  50%      { transform: translateY(-6px); }
+}
+/* beach：底部沙滩条 */
+.m42-beach     { left: -93.6px; top: 863.9px; width: 2078.3px; height: 266.6px; z-index: 4; }
+/* Shadow → Squalour：椰子树下的小猫草（Squalour）和脚下阴影（plantshadow）
+   Shadow 节点 localScale.x=-0.15（负值→整体水平镜像），ScreenRect 换算后：
+   Shadow 1833.4,360.7,79x69.5；子节点 Squalour 1831.3,348.6,83.3x66.8 */
+.m42-plantshadow { left: 1833.4px; top: 360.7px; width: 79px;   height: 69.5px; z-index: 5; }
+/* 录制数据（0.2s 采样、周期 2.0s）：小兽做「压扁↔拉伸」上下弹性晃动，幅度很轻：
+   scaleX 1.000 ↔ 1.0875、scaleY 1.000 ↔ 0.9375，同时上下仅 ±0.8px（父级 Shadow 0.15 倍缩放的缘故）
+   压到最扁时位置最低、拉长时最高；scale 的 x 负号 = 父节点负缩放的镜像 */
+.m42-squalour {
+  left: 1833.4px; top: 347px; width: 79px; height: 69.45px; z-index: 6;
+  transform-origin: 50% 50%;
+  animation: m42-squalour-bob 2s ease-in-out infinite;
+}
+@keyframes m42-squalour-bob {
+  0%, 100% { transform: translateY(-0.8px) scale(-1, 1); }
+  50%      { transform: translateY(0.8px)  scale(-1.0875, 0.9375); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m42-squalour { animation: none; transform: scale(-1, 1); }
+}
+
+/* ---------- 左上木牌组（Nameboard / Playername / Setname / Nameboard2） ---------- */
+.m42-nameboard  { position: absolute; left: 64.5px;  top: -2.9px;  width: 527.4px; height: 270px;   z-index: 5; }
+.m42-nameboard2 {
+  position: absolute; left: 76.9px; top: 348.5px; width: 165.7px; height: 72.2px; z-index: 5;
+  transform-origin: 50% 50%;
+  /* 录制：0~4.63° 摆动 + 平移 0~2.52px，周期 2s（Unity +z 逆时针 → CSS 用负角） */
+  animation: m42-sign-swing 2s ease-in-out infinite;
+}
+@keyframes m42-sign-swing {
+  0%, 100% { transform: translateX(0)      rotate(0deg); }
+  50%      { transform: translateX(2.52px) rotate(-4.63deg); }
+}
+.m42-playername {
+  position: absolute;
+  left: 155px;
+  top: 162.2px;
+  width: 360px;
+  height: 54px;
+  line-height: 54px;
+  z-index: 6;
+  text-align: center;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #fff9d7;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+/* ---------- 点击区域通用（纯界面，无事件绑定） ---------- */
+.m42-hit {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent center / 100% 100% no-repeat;
+  color: transparent;
+  font-size: 0;
+  line-height: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition: filter 0.12s ease;
+}
+.m42-hit:hover { filter: drop-shadow(0 0 8px #ffe98a99); }
+.m42-hit:active { transform: translate(1px, 1px); }
+.m42-hit:focus-visible { outline: 3px solid #ffedb3; outline-offset: 4px; }
+
+/* Setname：小木牌 */
+.m42-setname {
+  left: 76.2px; top: 245.9px; width: 523.8px; height: 127.8px; z-index: 6;
+  background-image: url("./assets/menu42/SelectorScreen_WoodSign2.png");
+}
+.m42-setname:hover { background-image: url("./assets/menu42/SelectorScreen_WoodSign2_press.png"); }
+
+/* ---------- Grave 子树 ---------- */
+.m42-grave { position: absolute; inset: 0; }
+
+/* RecipeLevel/Enter：配方（创意）模式机器，位于墓碑背景之下 */
+.m42-enter {
+  left: 544.9px; top: 357.7px; width: 628.6px; height: 681.5px; z-index: 7;
+  background-image: url("./assets/menu42/peifang.png");
+  background-size: 100% 100%;
+}
+.m42-enter:hover { background-image: url("./assets/menu42/peifang_H.png"); filter: drop-shadow(0 0 14px #a6ff7a88); }
+
+/* GraveBackground：LANDIE 墓碑（grave_2.png 825x507，来自 MainMenu3.0 图集），
+   运行时盒子 1780.9x1094 @(310.7,11) */
+.m42-gravebg {
+  position: absolute;
+  left: 310.7px;
+  top: 11px;
+  width: 1780.9px;
+  height: 1094px;
+  z-index: 8;
+}
+
+/* GraveBackground/Flower1~3：墓碑脚边三朵小花（运行时 1/2 精灵互换） */
+.m42-flower { position: absolute; width: 77.4px; height: 77.4px; z-index: 9; }
+.m42-flower1 { left: 1433.8px; top: 801.7px; }
+.m42-flower2 { left: 1505.8px; top: 767.5px; }
+.m42-flower3 { left: 1612px;   top: 834.1px; }
+
+/* GraveButtons：四块模式牌 */
+.m42-shadow { position: absolute; z-index: 10; }
+.m42-sh-adv      { left: 984px;   top: 92.2px;  width: 644.1px; height: 240.8px; }
+.m42-sh-games    { left: 980.9px; top: 278.5px; width: 607.8px; height: 260px; }
+.m42-sh-riddle   { left: 993.8px; top: 436px;   width: 552.4px; height: 242.8px; }
+.m42-sh-survival { left: 991.7px; top: 581.1px; width: 514.2px; height: 242.8px; }
+
+.m42-mode { display: block; text-align: left; }
+.m42-adventure {
+  left: 979.4px; top: 88.7px;  width: 630.8px; height: 229.4px; z-index: 13;
+  background-image: url("./assets/menu42/SelectorScreen_Adventure_button.png");
+}
+.m42-adventure:hover { background-image: url("./assets/menu42/SelectorScreen_Adventure_highlight.png"); }
+
+.m42-challenge {
+  left: 982.3px; top: 270.1px; width: 598.3px; height: 254.2px; z-index: 12;
+  background-image: url("./assets/menu42/SelectorScreen_Challenge_button.png");
+}
+.m42-challenge:hover { background-image: url("./assets/menu42/SelectorScreen_Challenge_highlight.png"); }
+
+.m42-riddle {
+  left: 990.9px; top: 432.8px; width: 546.7px; height: 233.2px; z-index: 11;
+  background-image: url("./assets/menu42/SelectorScreen_Challenges_button.png");
+}
+.m42-riddle:hover { background-image: url("./assets/menu42/SelectorScreen_Challenges_highlight.png"); }
+
+.m42-survival {
+  left: 990.9px; top: 568.7px; width: 508.4px; height: 235.1px; z-index: 10;
+  background-image: url("./assets/menu42/SelectorScreen_Vasebreaker_button.png");
+}
+.m42-survival:hover { background-image: url("./assets/menu42/SelectorScreen_vasebreaker_highlight.png"); }
+
+/* 运行时这三块牌 Image.color = (0.6,0.6,0.6)（未解锁变灰） */
+.m42-challenge, .m42-riddle, .m42-survival { filter: brightness(0.6); }
+.m42-challenge:hover, .m42-riddle:hover, .m42-survival:hover {
+  filter: brightness(0.6) drop-shadow(0 0 8px #ffe98a99);
+}
+
+/* AdvantureLevels 子节点：BigLevel / SmallLevel 的关卡数字（叠在“LEVEL ~”上） */
+.m42-lv {
+  position: absolute;
+  display: block;
+  width: 38.2px;
+  height: 38.2px;
+  line-height: 38.2px;
+  text-align: center;
+  font-size: 36px;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 1px 2px #000000cc;
+  pointer-events: none;
+}
+.m42-lv-big   { left: 281.4px; top: 162.3px; }  /* 1260.8 - 979.4 ; 251.0 - 88.7 */
+.m42-lv-small { left: 321.3px; top: 172.0px; }  /* 1300.7 - 979.4 ; 260.7 - 88.7 */
+
+/* LowerButtons：底部一排入口 */
+.m42-lb { z-index: 14; }
+.m42-travel {
+  left: 880.8px; top: 846.9px; width: 234px; height: 160.2px;
+  background-image: url("./assets/menu42/SelectorScreen_Travel.png");
+}
+.m42-almanac {
+  left: 1106.7px; top: 836.1px; width: 178.2px; height: 178.2px;
+  background-image: url("./assets/menu42/SelectorScreen_Almanac.png");
+}
+.m42-almanac:hover { background-image: url("./assets/menu42/SelectorScreen_AlmanacHighlight.png"); }
+
+.m42-mysterious {
+  left: 536.5px; top: 866.3px; width: 194.4px; height: 172.8px;
+  background-image: url("./assets/menu42/mysterious.png");
+}
+.m42-mysterious:hover { background-image: url("./assets/menu42/mysterious_highlight.png"); }
+
+.m42-garden {
+  left: 680.1px; top: 747.9px; width: 343.8px; height: 293.4px;
+  background-image: url("./assets/menu42/SelectorScreen_ZenGarden.png");
+}
+.m42-garden:hover { background-image: url("./assets/menu42/SelectorScreen_ZenGardenHighlight.png"); }
+
+.m42-options {
+  left: 1288.5px; top: 893.7px; width: 145.8px; height: 55.8px;
+  background-image: url("./assets/menu42/SelectorScreen_Options1.png");
+}
+.m42-options:hover { background-image: url("./assets/menu42/SelectorScreen_Options2.png"); }
+
+.m42-help {
+  left: 1451.4px; top: 945px; width: 86.4px; height: 39.6px;
+  background-image: url("./assets/menu42/SelectorScreen_Help1.png");
+}
+.m42-help:hover { background-image: url("./assets/menu42/SelectorScreen_Help2.png"); }
+
+.m42-exit {
+  left: 1587.3px; top: 920.7px; width: 84.6px; height: 48.6px;
+  background-image: url("./assets/menu42/SelectorScreen_Quit1.png");
+}
+.m42-exit:hover { background-image: url("./assets/menu42/SelectorScreen_Quit2.png"); }
+
+/* 右下两个按钮：运行时 sprite=buttonsmall（Image.color 白），文字 color=[0,1,0] 绿色，字号 16→28.8px */
+.m42-blue {
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image: url("./assets/menu42/buttonsmall.png");
+  background-size: 100% 100%;
+  color: #00ff00;
+  font-size: 28.8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 2px #000000aa;
+}
+.m42-blue:hover { filter: brightness(1.12) drop-shadow(0 0 8px #9ad4ffaa); }
+.m42-updateinfo { left: 1692.4px; top: 881.5px; width: 225px; height: 93.6px; }
+.m42-optionbtn  { left: 1692px;   top: 973.8px; width: 225px; height: 93.6px; }
+
+/* ---------- Leaves 子树 ---------- */
+.m42-info {
+  position: absolute;
+  margin: 0;
+  z-index: 16;
+  height: 36px;
+  line-height: 36px;
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-shadow: 0 1px 2px #0b2f12cc;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.m42-info2 { left: 5.6px;   top: 1039.1px; width: 900px; color: #04ff00; }
+.m42-info4 { left: 826.6px; top: 1039.1px; width: 720px; color: #ffec00; }
+
+/* HotLevel：热门关卡预告（Title 植物 + Image 地面阴影） */
+.m42-hot { position: absolute; inset: 0; z-index: 17; }
+.m42-hot img { position: absolute; }
+.m42-hot-title  { left: -14.2px; top: 724px;   width: 293.8px; height: 295.2px; z-index: 1; }
+.m42-hot-shadow { left: 48.3px;  top: 971.6px; width: 279.8px; height: 59.1px;  z-index: 0; }
+
+/* NewAdv：平行时空入口（运行时：shadow → Back 蓝底 → Front 螺旋(旋转) → Frame 石框） */
+.m42-newadv { position: absolute; inset: 0; z-index: 18; }
+.m42-newadv img { position: absolute; }
+/* Image_1：shadow（推荐入口图集 shadow_9），运行时旋转约 180° 近似倒置，尺寸 280.7x77.3 */
+.m42-na-shadow { left: 272.3px; top: 894.9px; width: 280.7px; height: 77.3px; z-index: 0; transform: rotate(180deg); }
+/* Back：sprite '3'（进入入口图集 685,4,282x388），纯蓝底 */
+.m42-na-back   { left: 360.6px; top: 719.6px; width: 104.2px; height: 143.1px; z-index: 1; }
+/* Front：sprite '2'（进入入口图集 685,400,277x327），蓝白螺旋，游戏里持续绕中心旋转 */
+/* 录制：z 角匀速 -72°/s（5.0s 一圈），Unity z 递减 → CSS 角度递增 → 顺时针 */
+.m42-na-front  {
+  left: 361.5px; top: 730.5px; width: 101.7px; height: 120px; z-index: 2;
+  transform-origin: 50% 50%;
+  animation: m42-spin 5s linear infinite;
+}
+@keyframes m42-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m42-na-front { animation: none; transform: rotate(113.5deg); }
+  .m42-cloud, .m42-cloud2, .m42-water, .m42-endoflame, .m42-nameboard2 { animation: none; }
+}
+/* Frame：sprite '1'（进入入口图集 4,4,673x744），平行时空石碑框 */
+.m42-na-frame  {
+  left: 289.6px; top: 683.7px; width: 247px; height: 273.1px; z-index: 3;
+  background-image: url("./assets/menu42/ent_frame.png");
+  background-size: 100% 100%;
+}
+.m42-na-frame:hover { filter: brightness(1.1) drop-shadow(0 0 10px #8fd4ffaa); }
+
+/* 运行时会被 MainMenu 脚本关掉的节点（prefab 里 active=true，但实机并不显示）：
+   保留 DOM 不删除，只隐藏显示：配方机器 / 禅境花园 / 旅行 / 神秘 / 热门关卡 */
+.m42-enter,
+.m42-travel,
+.m42-garden,
+.m42-mysterious,
+.m42-hot { display: none; }
+
+.rotate-note { display: none; }
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .rotate-note {
+    position: absolute;
+    display: block;
+    left: 0;
+    width: 100%;
+    bottom: 14px;
+    margin: 0;
+    text-align: center;
+    font-size: 14px;
+    color: #d7e9d3;
+    pointer-events: none;
+  }
+}
