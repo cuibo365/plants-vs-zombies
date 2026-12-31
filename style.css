@@ -244,7 +244,7 @@ h1 em { display: block; color: var(--sun); font-size: 85px; font-weight: inherit
   #viewport:has(#title-screen:not([hidden])) .rotate-note { top: auto; bottom: 18px; }
 }
 
-/* 「开始融合版」入口：跳到独立主界面 menu.html（不改动原有玩法逻辑） */
+/* 「切换融合版」入口：跳到 4.2 版主界面 MainMenu_207409.html（不改动原有玩法逻辑） */
 .fusion-entry {
   display: flex;
   align-items: center;
@@ -276,7 +276,7 @@ h1 em { display: block; color: var(--sun); font-size: 85px; font-weight: inherit
   box-shadow: 0 0 10px #ffe6a28c;
 }
 
-/* 「开始融合版4.2」入口：跳到 4.2 版主界面 MainMenu_207409.html（与上面入口同形，换一套配色区分） */
+/* 「切换融合版」入口：跳到 4.2 版主界面 MainMenu_207409.html */
 .fusion-entry--42 {
   margin-top: 8px;
   border-color: #c7b3ff5c;
