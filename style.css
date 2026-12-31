@@ -243,3 +243,35 @@ h1 em { display: block; color: var(--sun); font-size: 85px; font-weight: inherit
 
   #viewport:has(#title-screen:not([hidden])) .rotate-note { top: auto; bottom: 18px; }
 }
+
+/* 「开始融合版」入口：跳到独立主界面 menu.html（不改动原有玩法逻辑） */
+.fusion-entry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 12px;
+  border-radius: 12px;
+  border: 1px solid #ffe0a25c;
+  background: linear-gradient(#2f5b48e6, #214534e6);
+  color: #ffe9b0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  box-shadow: inset 0 1px #fff3c033;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.fusion-entry:hover { background: linear-gradient(#3d7057f2, #2a5742f2); }
+.fusion-entry:active { transform: translate(1px, 1px); }
+.fusion-entry:focus-visible { outline: 3px solid #ffedb3; outline-offset: 3px; }
+.fusion-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: #ffd875;
+  box-shadow: 0 0 10px #ffe6a28c;
+}

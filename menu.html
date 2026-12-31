@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4a99d6">
+  <title>Garden vs Zombies · 融合版主界面</title>
+  <link rel="stylesheet" href="./menu.css">
+</head>
+<body>
+  <main id="viewport" aria-label="Garden vs Zombies main menu">
+    <div id="stage">
+      <section id="main-menu" class="main-menu" aria-label="Main menu">
+        <div class="mm-bg">
+          <!-- 天空底色：100x75 渐变图，整屏拉伸（含左右延伸带） -->
+          <img class="mm-sky" src="./assets/menu/SelectorScreen_BG.png" alt="">
+          <!-- 左右 160px 延伸带：同一套场景图放大 1.6 倍 + 高斯模糊 -->
+          <div class="mm-blur" aria-hidden="true">
+            <img class="mb-house" src="./assets/menu/SelectorScreen_BG_Center.png" alt="">
+            <img class="mb-tree"  src="./assets/menu/SelectorScreen_BG_Left.png" alt="">
+            <img class="mb-grave" src="./assets/menu/SelectorScreen_BG_Right.png" alt="">
+          </div>
+          <!-- 清晰场景：按 prefab 800x600 坐标等比 1.2 映射到 1280x720，左右边缘羽化 -->
+          <div class="mm-scene" aria-hidden="true">
+            <div class="mm-clouds">
+              <img class="mm-cloud mm-c1" src="./assets/menu/SelectorScreen_Cloud5.png" alt="">
+              <img class="mm-cloud mm-c2" src="./assets/menu/SelectorScreen_Cloud1.png" alt="">
+              <img class="mm-cloud mm-c3" src="./assets/menu/SelectorScreen_Cloud2.png" alt="">
+              <img class="mm-cloud mm-c4" src="./assets/menu/SelectorScreen_Cloud4.png" alt="">
+            </div>
+            <img class="mm-house" src="./assets/menu/SelectorScreen_BG_Center.png" alt="">
+            <img class="mm-tree" src="./assets/menu/SelectorScreen_BG_Left.png" alt="">
+            <img class="mm-nameboard" src="./assets/menu/SelectorScreen_WoodSign1.png" alt="">
+            <div class="mm-playername" aria-hidden="true">Player</div>
+            <img class="mm-grave" src="./assets/menu/SelectorScreen_BG_Right.png" alt="">
+          </div>
+        </div>
+
+        <nav class="mm-primary" aria-label="Game modes">
+          <img class="mm-shadow mm-sh-adventure" src="./assets/menu/SelectorScreen_Shadow_Adventure.png" alt="">
+          <img class="mm-shadow mm-sh-challenge" src="./assets/menu/SelectorScreen_Shadow_Survival.png" alt="">
+          <img class="mm-shadow mm-sh-riddle" src="./assets/menu/SelectorScreen_Shadow_Challenge.png" alt="">
+          <img class="mm-shadow mm-sh-survival" src="./assets/menu/SelectorScreen_Shadow_ZenGarden.png" alt="">
+          <button class="mm-btn mm-adventure" type="button" data-slot="adventure" aria-label="冒险模式"></button>
+          <button class="mm-btn mm-challenge" type="button" data-slot="challenge" aria-label="挑战模式"></button>
+          <button class="mm-btn mm-riddle" type="button" data-slot="riddle" aria-label="解谜模式"></button>
+          <button class="mm-btn mm-survival" type="button" data-slot="survival" aria-label="生存模式"></button>
+        </nav>
+
+        <nav class="mm-secondary" aria-label="More options">
+          <button class="mm-btn mm-garden" type="button" data-slot="garden" aria-label="禅境花园"></button>
+          <button class="mm-btn mm-almanac" type="button" data-slot="almanac" aria-label="图鉴"></button>
+          <button class="mm-btn mm-shop" type="button" data-slot="shop" aria-label="商店"></button>
+          <button class="mm-btn mm-options" type="button" data-slot="options" aria-label="选项"></button>
+          <button class="mm-btn mm-help" type="button" data-slot="help" aria-label="帮助"></button>
+          <button class="mm-btn mm-quit" type="button" data-slot="quit" aria-label="退出"></button>
+        </nav>
+
+        <div class="mm-decor" aria-hidden="true">
+          <img class="mm-leaf mm-leaves" src="./assets/menu/SelectorScreen_Leaves.png" alt="">
+          <img class="mm-leaf mm-leaf2" src="./assets/menu/SelectorScreen_Leaf2.png" alt="">
+          <img class="mm-leaf mm-leaf3" src="./assets/menu/SelectorScreen_Leaf3.png" alt="">
+          <img class="mm-leaf mm-leaf1" src="./assets/menu/SelectorScreen_Leaf1.png" alt="">
+          <img class="mm-leaf mm-leaf4" src="./assets/menu/SelectorScreen_Leaf4.png" alt="">
+          <img class="mm-leaf mm-leaf5" src="./assets/menu/SelectorScreen_Leaf5.png" alt="">
+          <img class="mm-flower mm-f1" src="./assets/menu/SelectorScreen_Flower2.png" alt="">
+          <img class="mm-flower mm-f2" src="./assets/menu/SelectorScreen_Flower1.png" alt="">
+          <img class="mm-flower mm-f3" src="./assets/menu/SelectorScreen_Flower3.png" alt="">
+        </div>
+
+        <!-- 融合 Logo：按 prefab 原位放在左下角（Leaves 组最后一个子节点，画在按钮之上） -->
+        <div class="mm-logo"><img src="./assets/menu/logo.png" alt="植物大战僵尸融合"></div>
+      </section>
+    </div>
+    <p class="rotate-note">横过来看，花园更大。</p>
+  </main>
+  <script>
+    (function () {
+      var stage = document.getElementById('stage');
+      function resize() {
+        var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+        stage.style.setProperty('--game-scale', String(s));
+      }
+      window.addEventListener('resize', resize);
+      resize();
+    })();
+  </script>
+</body>
+</html>

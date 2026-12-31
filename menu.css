@@ -1,0 +1,252 @@
+/* ============================================================
+   PVZ 经典主界面（方案 A：复用 Unity 融合版 mainmenu 贴图）
+   独立入口 menu.html 专用样式，不依赖 style.css。
+
+   坐标系：prefab 为 800x600（中心锚点、y 向上），
+   换算到 1280x720 画布按 1.2 等比缩放居中（960x720），
+   左右各 160px 用模糊背景延伸补齐。
+   换算公式：left = 640 + pos.x * 1.2 - size.x * 1.2 / 2
+            top  = 360 - pos.y * 1.2 - size.y * 1.2 / 2
+   ============================================================ */
+:root {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  background: #0d1c1a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; }
+body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+img { display: block; -webkit-user-drag: none; }
+
+#viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #215a52, #091614 75%);
+}
+#stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1280px;
+  height: 720px;
+  transform: translate(-50%, -50%) scale(var(--game-scale, 1));
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* ---------- 画布与背景层 ---------- */
+.main-menu {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #3b8fd0;
+}
+
+.mm-bg { position: absolute; inset: 0; overflow: hidden; }
+
+/* 天空渐变底：100x75 源图整屏拉伸，铺满左右延伸带 */
+.mm-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* 左右 160px 延伸带：场景图整体放大 1.6 倍（1280 宽）后高斯模糊，
+   给 960x720 的清晰画面做自然延展 */
+.mm-blur {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.mm-blur img { position: absolute; filter: blur(14px); }
+.mb-house { left: 128px;    top: 280px;   width: 1152px; height: 560px; }
+.mb-tree  { left: -4.8px;   top: -248px;  width: 761.6px; height: 1088px; }
+.mb-grave { left: 104px;    top: -60.8px; width: 1184px; height: 937.6px; }
+
+/* 清晰场景：960x720 居中，左右边缘 46px 渐隐与模糊带衔接 */
+.mm-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 158px, #000 204px, #000 calc(100% - 204px), transparent calc(100% - 158px));
+  mask-image: linear-gradient(90deg, transparent 158px, #000 204px, #000 calc(100% - 204px), transparent calc(100% - 158px));
+}
+.mm-scene img { position: absolute; pointer-events: none; }
+
+/* prefab 层级顺序：Sky → House → Tree → Nameboard → Grave */
+.mm-house    { left: 256px;   top: 300px;  width: 864px;   height: 420px;   z-index: 3; }
+.mm-tree     { left: 156.4px; top: -96px;  width: 571.2px; height: 816px;   z-index: 4; }
+.mm-nameboard{ left: 187.2px; top: -9.5px; width: 351.6px; height: 180px;   z-index: 5; }
+.mm-grave    { left: 238px;   top: 44.4px; width: 888px;   height: 703.2px; z-index: 6; }
+
+/* 云（装饰，压在天空上、场景层下） */
+.mm-clouds { position: absolute; inset: 0; z-index: 2; }
+.mm-cloud { position: absolute; }
+.mm-c1 { left: 330px; top: 38px;  width: 420px; height: 140px; opacity: 0.55; }
+.mm-c2 { left: 60px;  top: 20px;  width: 260px; height: 225px; opacity: 0.5; }
+.mm-c3 { left: 520px; top: 120px; width: 130px; height: 80px;  opacity: 0.3; }
+.mm-c4 { left: 250px; top: 150px; width: 360px; height: 140px; opacity: 0.35; }
+
+/* 木牌上的玩家名：prefab Playername 文本节点（"Player"，20px 米白，居中） */
+.mm-playername {
+  position: absolute;
+  left: 247.6px;
+  top: 98.3px;
+  width: 240px;
+  height: 36px;
+  line-height: 36px;
+  z-index: 7;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #fff9d7;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+/* ---------- Logo：prefab 原位在左下角（Leaves 组最后子节点，覆盖在按钮之上） ---------- */
+.mm-logo {
+  position: absolute;
+  left: 165px;
+  top: 484px;
+  width: 441px;
+  z-index: 12;
+  pointer-events: none;
+}
+.mm-logo img { width: 100%; height: auto; }
+
+/* ---------- 按钮基础 ---------- */
+.mm-btn {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent center / 100% 100% no-repeat;
+  color: transparent;
+  font-size: 0;
+  line-height: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition: filter 0.12s ease;
+}
+.mm-btn:hover { filter: drop-shadow(0 0 6px #ffe98a99); }
+.mm-btn:active { transform: translate(1px, 1px); }
+.mm-btn:focus-visible { outline: 3px solid #ffedb3; outline-offset: 4px; }
+
+/* ---------- 四大主按钮（Stone 墓碑=右侧竖排） ---------- */
+.mm-primary { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+
+.mm-shadow { position: absolute; pointer-events: none; z-index: 0; }
+.mm-sh-adventure { left: 647.7px; top: 91.8px;  width: 404.4px; height: 151.2px; }
+.mm-sh-challenge { left: 645.8px; top: 208.8px; width: 381.6px; height: 163.2px; }
+.mm-sh-riddle    { left: 653.8px; top: 307.7px; width: 346.8px; height: 152.4px; }
+.mm-sh-survival  { left: 652.5px; top: 398.8px; width: 322.8px; height: 152.4px; }
+
+.mm-adventure {
+  left: 644.8px; top: 89.6px; width: 396px; height: 144px; z-index: 3;
+  background-image: url("./assets/menu/SelectorScreen_Adventure_button.png");
+}
+.mm-adventure:hover { background-image: url("./assets/menu/SelectorScreen_Adventure_highlight.png"); }
+
+.mm-challenge {
+  left: 646.6px; top: 203.5px; width: 375.6px; height: 159.6px; z-index: 2;
+  background-image: url("./assets/menu/SelectorScreen_Challenge_button.png");
+}
+.mm-challenge:hover { background-image: url("./assets/menu/SelectorScreen_Challenge_highlight.png"); }
+
+.mm-riddle {
+  left: 652px; top: 305.6px; width: 343.2px; height: 146.4px; z-index: 1;
+  background-image: url("./assets/menu/SelectorScreen_Challenges_button.png");
+}
+.mm-riddle:hover { background-image: url("./assets/menu/SelectorScreen_Challenges_highlight.png"); }
+
+.mm-survival {
+  left: 652px; top: 391px; width: 319.2px; height: 147.6px; z-index: 0;
+  background-image: url("./assets/menu/SelectorScreen_Vasebreaker_button.png");
+}
+.mm-survival:hover { background-image: url("./assets/menu/SelectorScreen_vasebreaker_highlight.png"); }
+
+/* ---------- 底部小按钮 ---------- */
+.mm-secondary { position: absolute; inset: 0; z-index: 9; pointer-events: none; }
+
+.mm-garden {
+  left: 365.8px; top: 479.4px; width: 229.2px; height: 195.6px; z-index: 2;
+  background-image: url("./assets/menu/SelectorScreen_ZenGarden.png");
+}
+.mm-garden:hover { background-image: url("./assets/menu/SelectorScreen_ZenGardenHighlight.png"); }
+
+.mm-almanac {
+  left: 551px; top: 509.5px; width: 118.8px; height: 118.8px; z-index: 1;
+  background-image: url("./assets/menu/SelectorScreen_Almanac.png");
+}
+.mm-almanac:hover { background-image: url("./assets/menu/SelectorScreen_AlmanacHighlight.png"); }
+
+.mm-shop {
+  left: 644.3px; top: 577.7px; width: 156px; height: 106.8px;
+  background-image: url("./assets/menu/SelectorScreen_Store.png");
+}
+.mm-shop:hover { background-image: url("./assets/menu/SelectorScreen_StoreHighlight.png"); }
+
+.mm-options {
+  left: 837.6px; top: 585.4px; width: 97.2px; height: 37.2px;
+  background-image: url("./assets/menu/SelectorScreen_Options1.png");
+}
+.mm-options:hover { background-image: url("./assets/menu/SelectorScreen_Options2.png"); }
+
+.mm-help {
+  left: 937.2px; top: 627.2px; width: 57.6px; height: 26.4px;
+  background-image: url("./assets/menu/SelectorScreen_Help1.png");
+}
+.mm-help:hover { background-image: url("./assets/menu/SelectorScreen_Help2.png"); }
+
+.mm-quit {
+  left: 1024.5px; top: 616.2px; width: 56.4px; height: 32.4px;
+  background-image: url("./assets/menu/SelectorScreen_Quit1.png");
+}
+.mm-quit:hover { background-image: url("./assets/menu/SelectorScreen_Quit2.png"); }
+
+/* ---------- 花与叶装饰 ---------- */
+.mm-decor { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+.mm-decor img { position: absolute; }
+
+.mm-leaves { left: 160px;   top: 645.6px; width: 288px; height: 74.4px; z-index: 1; }
+.mm-leaf2  { left: 190.7px; top: 667.6px; width: 48px;  height: 49.2px; z-index: 2; }
+.mm-leaf3  { left: 442.8px; top: 673.8px; width: 48px;  height: 49.2px; z-index: 2; }
+.mm-leaf1  { left: 461.9px; top: 675px;   width: 48px;  height: 49.2px; z-index: 2; }
+.mm-leaf4  { left: 391.6px; top: 671.6px; width: 48px;  height: 49.2px; z-index: 2; }
+.mm-leaf5  { left: 433px;   top: 698.6px; width: 24px;  height: 24.6px; z-index: 2; }
+
+.mm-f1 { left: 928.6px;  top: 525px;   width: 51.6px; height: 51.6px; z-index: 3; }
+.mm-f2 { left: 976.6px;  top: 502.2px; width: 51.6px; height: 51.6px; z-index: 3; }
+.mm-f3 { left: 1047.4px; top: 546.6px; width: 51.6px; height: 51.6px; z-index: 3; }
+
+.rotate-note { display: none; }
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .rotate-note {
+    position: absolute;
+    display: block;
+    left: 0;
+    width: 100%;
+    bottom: 14px;
+    margin: 0;
+    text-align: center;
+    font-size: 14px;
+    color: #d7e9d3;
+    pointer-events: none;
+  }
+  .mm-secondary,
+  .mm-leaf, .mm-leaves, .mm-flower { display: none; }
+}
